@@ -1,0 +1,533 @@
+<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>薪俸稅計算器 2026/27 | 財經工具</title>
+<style>
+  :root{
+    --ink:#111;
+    --mut:#666;
+    --line:#D9D9D9;
+    --bg:#F4F4F4;
+    --blue:#0A2A8A;
+    --navy:#14224F;
+    --yellow:#FFC400;
+    --sans:"Helvetica Neue",Helvetica,Arial,"PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    --serif:Georgia,"Times New Roman","Noto Serif TC","Songti TC","PMingLiU",serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+  /* ===== 報頭 ===== */
+  .mast{border-bottom:1px solid var(--ink)}
+  .mast .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px}
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy)}
+  .logo-mark{display:block;flex:none;width:21px;height:17px}
+  .logo-text{
+    font-family:"Tiempos Headline","Financier Display",Georgia,"Times New Roman",serif;
+    font-weight:700;color:var(--navy);white-space:nowrap;
+    font-size:clamp(16px,5vw,20px);letter-spacing:-.3px;line-height:1
+  }
+  .logo-img{display:block;height:22px;width:auto;max-width:100%}
+  .nav{display:none;font-size:13px;font-weight:700;gap:22px}
+  .nav span{padding-bottom:3px}
+  .nav span.on{border-bottom:3px solid var(--yellow)}
+
+  .head{padding-top:18px;padding-bottom:6px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:1.2px;color:var(--blue);text-transform:uppercase}
+  .head h1{margin:4px 0 0;font-family:var(--serif);font-size:30px;line-height:1.2;font-weight:700}
+  .head p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+
+  /* 手機:固定結果條 */
+  .strip{position:sticky;top:0;z-index:10;background:#fff;border-top:4px solid var(--yellow);border-bottom:1px solid var(--ink);margin-top:12px;display:block;color:inherit;text-decoration:none}
+  .strip .wrap{padding-top:7px;padding-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .strip .lbl{font-size:12px;color:var(--mut)}
+  .strip .big{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--blue);line-height:1.1}
+  .strip .side{text-align:right}
+  .strip .side b{font-family:var(--serif);font-size:20px;display:block;line-height:1.2}
+  .strip .more{font-size:11.5px;color:var(--blue);font-weight:700}
+
+  /* 版面 */
+  .layout{display:block}
+  section{margin-top:26px}
+  h2{position:relative;font-family:var(--serif);font-size:20px;font-weight:700;margin:0 0 12px;padding-top:12px;border-top:1px solid var(--ink)}
+  h2::before{content:"";position:absolute;left:0;top:-3px;width:40px;height:5px;background:var(--yellow)}
+  #result{scroll-margin-top:72px}
+
+  /* 表單 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .full{grid-column:1/-1}
+  label{display:block;font-size:13px;font-weight:700}
+  label small{display:block;font-weight:400;color:var(--mut);font-size:11.5px;line-height:1.35;margin-top:1px}
+  input[type=number],select{width:100%;min-height:44px;margin-top:4px;padding:9px 10px;border:1px solid #AFAFAF;border-radius:2px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+  .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px}
+  .chk input{margin-top:2px;width:18px;height:18px;accent-color:var(--blue);flex:none}
+  .chk.off{opacity:.45}
+  .link{background:none;border:0;padding:6px 0;margin-top:2px;color:var(--blue);font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit}
+
+  details{border-top:1px solid var(--line);margin-top:14px}
+  details:last-of-type{border-bottom:1px solid var(--line)}
+  summary{list-style:none;cursor:pointer;padding:13px 0;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:22px;font-weight:400;color:var(--blue);line-height:1}
+  details[open] summary::after{content:"−"}
+  details .grid{padding-bottom:16px}
+
+  /* 結果 */
+  .hero{display:none}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:10px}
+  .kpi{padding:10px 4px;text-align:center}
+  .kpi + .kpi{border-left:1px solid var(--line)}
+  .kpi b{display:block;font-family:var(--serif);font-size:19px;font-weight:700}
+  .kpi span{font-size:11.5px;color:var(--mut)}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:7px 0;border-bottom:1px solid #EAEAEA;text-align:right}
+  td:first-child{text-align:left;color:#333}
+  tr.b td{font-weight:700;color:var(--ink)}
+  tr.tot td{font-family:var(--serif);font-weight:700;font-size:17px;border-top:2px solid var(--ink);border-bottom:0;color:var(--blue)}
+  .note{font-size:12px;color:var(--mut);margin:10px 0 0;line-height:1.55}
+  .insight{background:var(--bg);border-left:4px solid var(--yellow);padding:9px 12px;margin-top:10px;font-size:13.5px}
+
+  /* ===== 特色功能(精簡卡片) ===== */
+  .feat{display:grid;grid-template-columns:1fr;gap:22px}
+  .card h3{margin:0 0 2px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .card h3 em{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.8px;color:#000;background:var(--yellow);padding:2px 6px}
+  .card .sub{font-size:12px;color:var(--mut);margin:0 0 10px}
+
+  /* 功能一:稅階拆解 */
+  .bar{display:flex;height:16px;background:#E6E6E6;overflow:hidden}
+  .bar i{display:block;height:100%}
+  .bands{display:grid;grid-template-columns:repeat(5,1fr);margin-top:8px;border-top:1px solid var(--line)}
+  .bd{padding:6px 3px 0;text-align:center;font-size:11px;line-height:1.35;color:var(--mut)}
+  .bd + .bd{border-left:1px solid var(--line)}
+  .bd b{display:block;font-family:var(--serif);font-size:15px;color:var(--ink)}
+  .bd span{display:block}
+  .bd em{display:block;font-style:normal;font-weight:700;color:var(--blue)}
+  .bd.off{opacity:.35}
+  .cmp{font-size:12.5px;margin:8px 0 0}
+
+  /* 功能二:加薪模擬 */
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}
+  .seg button{min-height:40px;border:0;background:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .seg button + button{border-left:1px solid var(--ink)}
+  .seg button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:inset 0 -4px 0 var(--yellow)}
+  .raise{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;border-bottom:1px solid var(--line)}
+  .raise div{padding:6px 3px 8px;text-align:center}
+  .raise div + div{border-left:1px solid var(--line)}
+  .raise b{display:block;font-family:var(--serif);font-size:16px}
+  .raise span{font-size:11.5px;color:var(--mut)}
+  .raise .keep b{color:var(--blue)}
+
+  footer{margin:28px auto 36px;font-size:12px;color:var(--mut);line-height:1.6}
+  footer div{border-top:1px solid var(--ink);padding-top:12px}
+
+  @media(max-width:359px){.grid{grid-template-columns:1fr}.logo-text{font-size:15px}}
+
+  /* ===== 電腦版 ===== */
+  @media(min-width:900px){
+    .wrap{padding:0 24px}
+    .mast .wrap{padding-top:14px;padding-bottom:14px}
+    .logo{gap:14px}
+    .logo-mark{width:34px;height:28px}
+    .logo-text{font-size:30px}
+    .logo-img{height:32px}
+    .nav{display:flex}
+    .head{padding-top:26px;padding-bottom:4px}
+    .head h1{font-size:38px}
+    .head p{font-size:15px}
+    .strip{display:none}
+
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start}
+    #result{position:sticky;top:20px;scroll-margin-top:20px}
+    .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:12px}
+    .hero .lbl{font-size:12px;color:var(--mut)}
+    .hero .big{font-family:var(--serif);font-size:46px;font-weight:700;color:var(--blue);line-height:1.05}
+    .hero .side{text-align:right}
+    .hero .side b{font-family:var(--serif);font-size:22px;display:block;line-height:1.2}
+    .kpi b{font-size:18px}
+
+    .grid{gap:14px 20px}
+    .feat{grid-template-columns:1fr 1fr;gap:48px}
+    footer{margin-top:36px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 報頭 + Logo:黃、深藍豎條 + 深藍粗襯線字標 -->
+<header class="mast"><div class="wrap">
+  <a class="logo" href="#" aria-label="South China Morning Post 南華早報">
+    <svg class="logo-mark" viewBox="0 0 38 30" aria-hidden="true">
+      <rect x="0" y="0" width="14" height="30" fill="#FFC400"></rect>
+      <rect x="22" y="0" width="16" height="30" fill="#14224F"></rect>
+    </svg>
+    <span class="logo-text">South China Morning Post</span>
+    <!-- 若要用原圖:刪掉上面的 svg 和 span,改用下面這行
+    <img class="logo-img" src="scmp-logo.png" alt="South China Morning Post">
+    -->
+  </a>
+  <nav class="nav"><span>香港</span><span>財經</span><span class="on">個人理財</span><span>工具</span></nav>
+</div></header>
+
+<div class="wrap head">
+  <div class="kicker">個人理財 ‧ 互動工具</div>
+  <h1>薪俸稅計算器</h1>
+  <p>2026/27 課稅年度 ‧ 輸入入息,即時估算稅款</p>
+</div>
+
+<!-- 手機:固定結果條 -->
+<a class="strip" href="#result"><div class="wrap">
+  <div><div class="lbl">估算應繳薪俸稅</div><div class="big" id="sTax">$0</div></div>
+  <div class="side"><div class="lbl">實際稅率 <b id="sEff">0%</b></div><span class="more">看明細 ↓</span></div>
+</div></a>
+
+<main class="wrap">
+
+<div class="layout">
+
+  <!-- 左:輸入 -->
+  <section id="inputs">
+    <h2>你的情況</h2>
+    <div class="grid">
+      <label class="full">全年應評稅入息 ($)
+        <small>薪金、花紅、津貼等總和</small>
+        <input type="number" id="income" inputmode="numeric" min="0" step="1000" value="600000">
+      </label>
+      <label>婚姻狀況
+        <select id="married"><option value="0">單身 / 其他</option><option value="1">已婚</option></select>
+      </label>
+      <label>供養子女人數
+        <input type="number" id="children" inputmode="numeric" min="0" max="20" step="1" value="0">
+      </label>
+    </div>
+
+    <details>
+      <summary>更多免稅額(父母、兄弟姊妹等)</summary>
+      <div class="grid">
+        <label>其中出生後首兩年的子女
+          <small>每名額外 $140,000</small>
+          <input type="number" id="childNew" inputmode="numeric" min="0" step="1" value="0">
+        </label>
+        <label>供養兄弟姊妹
+          <small>每名 $37,500</small>
+          <input type="number" id="siblings" inputmode="numeric" min="0" step="1" value="0">
+        </label>
+        <label>供養 60 歲以上(或合資格申領傷殘津貼)的父母/祖父母
+          <small>每名 $55,000</small>
+          <input type="number" id="p60" inputmode="numeric" min="0" max="4" step="1" value="0">
+        </label>
+        <label>供養 55–59 歲父母/祖父母
+          <small>每名 $27,500</small>
+          <input type="number" id="p55" inputmode="numeric" min="0" max="4" step="1" value="0">
+        </label>
+        <label>上述 60 歲以上(或合資格申領傷殘津貼)、與你同住
+          <small>每名額外 $55,000</small>
+          <input type="number" id="pl60" inputmode="numeric" min="0" max="4" step="1" value="0">
+        </label>
+        <label>上述 55–59 歲、與你同住
+          <small>每名額外 $27,500</small>
+          <input type="number" id="pl55" inputmode="numeric" min="0" max="4" step="1" value="0">
+        </label>
+        <label>供養傷殘受養人
+          <small>每名 $75,000</small>
+          <input type="number" id="disDep" inputmode="numeric" min="0" step="1" value="0">
+        </label>
+        <div>
+          <label class="chk" id="singleLbl"><input type="checkbox" id="single"> 單親($145,000,須有供養子女、非已婚)</label>
+          <label class="chk" style="margin-top:10px"><input type="checkbox" id="disSelf"> 本人傷殘($75,000)</label>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>扣除項目(強積金、醫保、居所等)</summary>
+      <div class="grid">
+        <label>強積金強制性供款 ($/年)
+          <small>上限 $18,000</small>
+          <input type="number" id="mpf" inputmode="numeric" min="0" step="100" value="18000">
+          <button class="link" type="button" id="autoMpf">按 5% 供款估算</button>
+        </label>
+        <label>年金保費 / 強積金 TVC ($)
+          <small>合計上限 $60,000</small>
+          <input type="number" id="tvc" inputmode="numeric" min="0" step="1000" value="0">
+        </label>
+        <label>自願醫保保費總額 ($)
+          <small>每名受保人上限 $8,000</small>
+          <input type="number" id="medPrem" inputmode="numeric" min="0" step="500" value="0">
+        </label>
+        <label>自願醫保受保人數
+          <input type="number" id="medCount" inputmode="numeric" min="0" step="1" value="0">
+        </label>
+        <label>居所貸款利息 / 租金
+          <small>二者不能同年申索;基本 $100,000,額外 $20,000 須向稅局選擇使用</small>
+          <select id="housingType">
+            <option value="none">不申索</option>
+            <option value="loan">居所貸款利息</option>
+            <option value="rent">住宅租金</option>
+          </select>
+        </label>
+        <label>該項全年支出 ($)
+          <small>上限 $120,000(假設已選擇使用額外 $20,000)</small>
+          <input type="number" id="housingAmt" inputmode="numeric" min="0" step="1000" value="0">
+        </label>
+        <label>個人進修開支 ($)
+          <small>上限 $100,000</small>
+          <input type="number" id="selfEdu" inputmode="numeric" min="0" step="1000" value="0">
+        </label>
+        <label>認可慈善捐款 ($)
+          <small>須達 $100,上限為入息 35%</small>
+          <input type="number" id="donation" inputmode="numeric" min="0" step="500" value="0">
+        </label>
+        <label>長者住宿照顧開支 ($)
+          <small>上限 $110,000</small>
+          <input type="number" id="elderly" inputmode="numeric" min="0" step="1000" value="0">
+        </label>
+        <label>輔助生育服務開支 ($)
+          <small>上限 $100,000</small>
+          <input type="number" id="assisted" inputmode="numeric" min="0" step="1000" value="0">
+        </label>
+        <label class="chk full"><input type="checkbox" id="redOn"> 假設有稅款寬減 $3,000(同 2025/26,2026/27 尚未公布)</label>
+      </div>
+    </details>
+  </section>
+
+  <!-- 右:結果 -->
+  <section id="result">
+    <h2>計算結果</h2>
+    <div class="hero">
+      <div><div class="lbl">估算應繳薪俸稅</div><div class="big" id="rTax">$0</div></div>
+      <div class="side"><div class="lbl">實際稅率</div><b id="rEff">0%</b></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b id="rMarg">0%</b><span>邊際稅率</span></div>
+      <div class="kpi"><b id="rMonth">$0</b><span>稅後月實得</span></div>
+      <div class="kpi"><b id="rZero">$0</b><span>免稅入息門檻</span></div>
+    </div>
+    <table id="sumTable"></table>
+    <div id="zeroTax" class="insight"></div>
+  </section>
+
+</div>
+
+<!-- 兩個特色功能 -->
+<section>
+  <h2>數據透視</h2>
+  <div class="feat">
+
+    <div class="card">
+      <h3><em>透視 1</em>稅階拆解</h3>
+      <p class="sub">你的應課稅入息,落在哪幾個稅階?</p>
+      <div class="bar" id="bandBar"></div>
+      <div class="bands" id="bands"></div>
+      <p class="cmp" id="cmp"></p>
+    </div>
+
+    <div class="card">
+      <h3><em>透視 2</em>加薪模擬</h3>
+      <p class="sub">加薪之後,多出來的錢你實際能留下多少?</p>
+      <div class="seg" role="group" aria-label="加薪幅度">
+        <button type="button" data-g="5" aria-pressed="false">加薪 5%</button>
+        <button type="button" data-g="10" aria-pressed="true">加薪 10%</button>
+        <button type="button" data-g="20" aria-pressed="false">加薪 20%</button>
+      </div>
+      <div class="raise">
+        <div><b id="rzGross">$0</b><span>多賺(年)</span></div>
+        <div><b id="rzTax">$0</b><span>多繳稅</span></div>
+        <div class="keep"><b id="rzKeep">$0</b><span>多留(年)</span></div>
+      </div>
+      <p class="cmp" id="rzNote"></p>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap"><div>本計算器只供參考,並非正式評稅,不包括營業或物業入息,亦未包含夫婦合併評稅或分開評稅的安排。實際稅額以稅務局評稅通知書為準。資料來源:稅務局 PAM 61(c)。「稅後月實得」已扣除強積金供款。加薪模擬假設扣除項目及強積金供款不變。</div></footer>
+
+<script>
+/* ===================== 參數 ===================== */
+const P = { basic:145000, married:290000, child:140000, childExtra:140000, sibling:37500,
+  p60:55000, p55:27500, pe60:55000, pe55:27500, single:145000, dis:75000, disDep:75000,
+  mpf:18000, selfEdu:100000, elderly:110000, housing:120000, med:8000, annuity:60000, assisted:100000, donPct:0.35 };
+const BRACKETS = [[50000,.02],[50000,.06],[50000,.10],[50000,.14],[Infinity,.17]];
+const BAND_LABEL = ['首 $5萬','次 $5萬','次 $5萬','次 $5萬','餘額'];
+const BAND_COLOR = ['#FFE58A','#FFC400','#7C98DB','#3057C4','#0A2A8A'];
+const STD_LIMIT = 5000000, STD1 = .15, STD2 = .16;
+const REDUCTION_CAP = 3000;
+let raisePct = 10;
+
+/* ===================== 工具 ===================== */
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const fmt = n => (n<0?'−':'') + '$' + Math.round(Math.abs(n)).toLocaleString('en-HK');
+const pct = n => (n*100).toFixed(1).replace(/\.0$/,'') + '%';
+
+function mpfAuto(income){
+  const m = income/12;
+  if(m < 7100) return 0;
+  return Math.min(m,30000)*0.05*12;
+}
+
+function readInputs(){
+  return {
+    income:num('income'),
+    married:$('married').value==='1', single:$('single').checked, disSelf:$('disSelf').checked,
+    children:Math.floor(num('children')), childNew:Math.floor(num('childNew')), siblings:Math.floor(num('siblings')),
+    p60:Math.floor(num('p60')), p55:Math.floor(num('p55')), pl60:Math.floor(num('pl60')), pl55:Math.floor(num('pl55')),
+    disDep:Math.floor(num('disDep')),
+    mpf:num('mpf'), selfEdu:num('selfEdu'), tvc:num('tvc'),
+    medPrem:num('medPrem'), medCount:Math.floor(num('medCount')),
+    housingType:$('housingType').value, housingAmt:num('housingAmt'),
+    elderly:num('elderly'), assisted:num('assisted'), donation:num('donation'),
+    redOn:$('redOn').checked
+  };
+}
+
+/* 已婚時,單親選項停用並取消勾選 */
+function syncSingle(){
+  const m = $('married').value === '1';
+  if(m) $('single').checked = false;
+  $('single').disabled = m;
+  $('singleLbl').classList.toggle('off', m);
+}
+
+/* ===================== 核心計算 ===================== */
+function progressive(nci){
+  let left = nci, total = 0;
+  for(const [size,rate] of BRACKETS){
+    const part = Math.min(Math.max(left,0), size);
+    total += part*rate; left -= part;
+  }
+  return total;
+}
+function standard(ni){ return Math.min(ni, STD_LIMIT)*STD1 + Math.max(0, ni-STD_LIMIT)*STD2; }
+
+function calc(inp, redCap){
+  const ai = inp.income;
+  const d = {};
+  d.mpf      = Math.min(inp.mpf, P.mpf);
+  d.selfEdu  = Math.min(inp.selfEdu, P.selfEdu);
+  d.elderly  = Math.min(inp.elderly, P.elderly);
+  d.housing  = inp.housingType==='none' ? 0 : Math.min(inp.housingAmt, P.housing);
+  d.med      = Math.min(inp.medPrem, P.med*inp.medCount);
+  d.annuity  = Math.min(inp.tvc, P.annuity);
+  d.assisted = Math.min(inp.assisted, P.assisted);
+  const donCap = P.donPct*ai;
+  d.donation = inp.donation >= 100 ? Math.min(inp.donation, donCap) : 0;
+  const totalDed = Object.values(d).reduce((a,b)=>a+b,0);
+  const ni = Math.max(0, ai - totalDed);
+
+  const kids = Math.min(inp.children, 9);
+  const pl60 = Math.min(inp.pl60, inp.p60), pl55 = Math.min(inp.pl55, inp.p55);
+  let allow = P.basic;
+  if(inp.married) allow += P.married - P.basic;
+  if(inp.disSelf) allow += P.dis;
+  allow += kids*P.child + Math.min(inp.childNew, inp.children, 9)*P.childExtra;
+  allow += inp.siblings*P.sibling;
+  allow += inp.p60*P.p60 + inp.p55*P.p55 + pl60*P.pe60 + pl55*P.pe55;
+  if(!inp.married && inp.single && inp.children>0) allow += P.single;
+  allow += inp.disDep*P.disDep;
+
+  const nci = Math.max(0, ni - allow);
+  const prog = progressive(nci), std = standard(ni);
+  const taxBR = Math.min(prog, std);
+  const reduction = Math.min(taxBR, redCap);
+  return {ai, totalDed, ni, totalAllow:allow, nci, prog, std, useStd:std<prog, donCap, taxBR, reduction, tax:taxBR-reduction};
+}
+
+function marginalRate(inp){
+  const base = calc(inp,0).taxBR;
+  return (calc({...inp, income:inp.income+1000},0).taxBR - base)/1000;
+}
+
+/* 各稅階分佈 */
+function bands(nci){
+  let left = nci;
+  return BRACKETS.map(([size,rate],i)=>{
+    const amt = Math.min(Math.max(left,0), size);
+    left -= amt;
+    return {rate, amt, tax:amt*rate, label:BAND_LABEL[i], color:BAND_COLOR[i]};
+  });
+}
+
+/* ===================== 渲染 ===================== */
+function render(){
+  syncSingle();
+  const inp = readInputs();
+  const redCap = inp.redOn ? REDUCTION_CAP : 0;
+  const r = calc(inp, redCap);
+  const marg = marginalRate(inp);
+  const mpfPaid = Math.min(inp.mpf, P.mpf);
+  const zl = r.totalDed + r.totalAllow;
+  const eff = inp.income>0 ? pct(r.tax/inp.income) : '0%';
+
+  $('rTax').textContent = $('sTax').textContent = fmt(r.tax);
+  $('rEff').textContent = $('sEff').textContent = eff;
+  $('rMarg').textContent = pct(marg);
+  $('rMonth').textContent = fmt((inp.income - r.tax - mpfPaid)/12);
+  $('rZero').textContent = fmt(zl);
+
+  /* 顯示的扣除額不超過入息,令表內數字對得上 */
+  const dedShown = Math.min(r.totalDed, inp.income);
+  const rows = [
+    ['全年應評稅入息', inp.income],
+    ['− 扣除項目', -dedShown],
+    ['入息淨額', r.ni, 1],
+    ['− 免稅額', -Math.min(r.totalAllow, r.ni)],
+    ['應課稅入息實額', r.nci, 1],
+    [r.useStd ? '稅款(標準稅率,較低)' : '稅款(累進稅率,較低)', r.taxBR]
+  ];
+  if(r.reduction > 0) rows.push(['− 稅款寬減', -r.reduction]);
+  $('sumTable').innerHTML = rows.map(x=>`<tr${x[2]?' class="b"':''}><td>${x[0]}</td><td>${fmt(x[1])}</td></tr>`).join('')
+    + `<tr class="tot"><td>應繳稅款</td><td>${fmt(r.tax)}</td></tr>`;
+
+  $('zeroTax').innerHTML = inp.income <= zl
+    ? `以目前的免稅額及扣除組合,<b>你毋須繳稅</b>。入息再多 <b>${fmt(zl-inp.income)}</b> 才開始課稅。`
+    : `以目前的免稅額及扣除組合,年入息約 <b>${fmt(zl)}</b>(月入約 ${fmt(zl/12)})或以下毋須繳稅。`;
+
+  /* ---- 透視 1:稅階拆解 ---- */
+  const bs = bands(r.nci);
+  $('bandBar').innerHTML = r.nci > 0
+    ? bs.filter(b=>b.amt>0).map(b=>`<i style="width:${b.amt/r.nci*100}%;background:${b.color}" title="${pct(b.rate)}"></i>`).join('')
+    : '';
+  $('bands').innerHTML = bs.map(b=>`
+    <div class="bd${b.amt>0?'':' off'}"><b>${pct(b.rate)}</b><span>${b.label}</span><span>${fmt(b.amt)}</span><em>稅 ${fmt(b.tax)}</em></div>`).join('');
+  $('cmp').innerHTML = r.nci <= 0
+    ? '應課稅入息實額為 $0,毋須繳稅。'
+    : `累進稅率 <b>${fmt(r.prog)}</b>,標準稅率 <b>${fmt(r.std)}</b>,稅局取較低者(<b>${r.useStd?'標準稅率':'累進稅率'}</b>)。`;
+
+  /* ---- 透視 2:加薪模擬 ---- */
+  const inc2 = inp.income * (1 + raisePct/100);
+  const r2 = calc({...inp, income:inc2}, redCap);
+  const gross = inc2 - inp.income, extraTax = r2.tax - r.tax, keep = gross - extraTax;
+  $('rzGross').textContent = '+' + fmt(gross);
+  $('rzTax').textContent = fmt(extraTax);
+  $('rzKeep').textContent = '+' + fmt(keep);
+  $('rzNote').innerHTML = gross > 0
+    ? `每多賺 $1,你實得約 <b>$${(keep/gross).toFixed(2)}</b>;每月多留約 <b>${fmt(keep/12)}</b>。`
+    : '請先輸入入息。';
+}
+
+document.querySelectorAll('input,select').forEach(el=>{ el.addEventListener('input', render); el.addEventListener('change', render); });
+$('autoMpf').addEventListener('click', ()=>{ $('mpf').value = Math.round(Math.min(mpfAuto(num('income')), P.mpf)); render(); });
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click', ()=>{
+  raisePct = +b.dataset.g;
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  render();
+}));
+
+/* 電腦版:折疊項目預設展開;手機版維持收起 */
+const mq = window.matchMedia('(min-width:900px)');
+const syncDetails = () => { if(mq.matches) document.querySelectorAll('details').forEach(d=>d.open=true); };
+syncDetails();
+mq.addEventListener('change', syncDetails);
+
+render();
+</script>
+
+
+</body></html>
